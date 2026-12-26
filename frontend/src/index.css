@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+.dark-theme {
+  background-color: #0b0f19 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark-theme aside,
+.dark-theme header,
+.dark-theme footer,
+.dark-theme section,
+.dark-theme .bg-white {
+  background-color: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+.dark-theme .bg-\[\#F5F5F5\] {
+  background-color: #1e293b !important;
+}
+
+.dark-theme .text-\[\#171717\] {
+  color: #f1f5f9 !important;
+}
+
+.dark-theme .text-\[\#8A8A8A\] {
+  color: #94a3b8 !important;
+}
+
+.dark-theme .border-\[\#EEEEEE\],
+.dark-theme .divide-\[\#EEEEEE\] > :not(:last-child) {
+  border-color: #1f2937 !important;
+}
+
+.dark-theme input {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.dark-theme tr:hover,
+.dark-theme .hover\:bg-neutral-100:hover {
+  background-color: #1e293b !important;
+}
+
+.dark-theme input[type="date"] {
+  color-scheme: dark;
+}
