@@ -1,0 +1,15 @@
+{
+  "name": "mini-morning-brief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Factual daily stock market brief and watchlist application",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:backend": "npm --prefix backend test",
+    "migrate": "npm --prefix backend run migrate"
+  }
+}
