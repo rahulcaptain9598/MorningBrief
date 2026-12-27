@@ -14,7 +14,6 @@ import {
   PanelLeftOpen,
   PieChart,
   Search,
-  Settings,
   Star,
   Sun,
   TrendingUp,
@@ -31,10 +30,9 @@ export function Layout() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${
-      isActive
-        ? 'bg-[#F5F5F5] font-semibold text-[#171717]'
-        : 'font-medium text-[#8A8A8A] hover:bg-neutral-100 hover:text-[#171717]'
+    `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive
+      ? 'bg-[#F5F5F5] font-semibold text-[#171717]'
+      : 'font-medium text-[#8A8A8A] hover:bg-neutral-100 hover:text-[#171717]'
     }`;
 
   return (
@@ -49,9 +47,8 @@ export function Layout() {
 
       {/* Left Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-full flex-col justify-between overflow-y-auto border-r border-[#EEEEEE] bg-white px-3 py-5 transition-all lg:static lg:translate-x-0 ${
-          collapsed ? 'lg:w-20' : 'lg:w-60'
-        } w-60 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-40 flex h-full flex-col justify-between overflow-y-auto border-r border-[#EEEEEE] bg-white px-3 py-5 transition-all lg:static lg:translate-x-0 ${collapsed ? 'lg:w-20' : 'lg:w-60'
+          } w-60 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="space-y-6">
           {/* Brand + Desktop Collapse Toggle */}
@@ -132,51 +129,49 @@ export function Layout() {
         {/* Bottom Balance Card & Theme Toggle */}
         {!collapsed && (
           <div className="space-y-3">
-          <div className="rounded-xl border border-[#EEEEEE] bg-white p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-[#8A8A8A]">
-              <span className="flex items-center gap-1.5">
-                Live watchlist <span className="h-1.5 w-1.5 rounded-full bg-[#D87570]" />
-              </span>
+            <div className="rounded-xl border border-[#EEEEEE] bg-white p-3.5 shadow-2xs">
+              <div className="flex items-center justify-between text-xs text-[#8A8A8A]">
+                <span className="flex items-center gap-1.5">
+                  Live watchlist <span className="h-1.5 w-1.5 rounded-full bg-[#D87570]" />
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHideBalance((v) => !v)}
+                  className="rounded-full bg-[#F5F5F5] p-1.5 text-[#8A8A8A] hover:text-[#171717]"
+                  aria-label="Toggle visibility"
+                >
+                  {hideBalance ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+              <p className="mt-1.5 text-xl font-bold tabular-nums text-[#171717]">
+                {hideBalance ? '••••••••' : '₹15,901.24'}
+              </p>
+              <p className="mt-1 text-xs font-medium text-[#31977F]">
+                ↗ 0.42% <span className="text-[#8A8A8A]">(Factual)</span>
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 rounded-lg border border-[#EEEEEE] bg-[#F5F5F5] p-1 text-xs font-medium">
               <button
                 type="button"
-                onClick={() => setHideBalance((v) => !v)}
-                className="rounded-full bg-[#F5F5F5] p-1.5 text-[#8A8A8A] hover:text-[#171717]"
-                aria-label="Toggle visibility"
+                onClick={() => setDarkMode(false)}
+                className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 ${!darkMode ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#8A8A8A]'
+                  }`}
               >
-                {hideBalance ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                <Sun className="h-3.5 w-3.5" />
+                <span>Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode(true)}
+                className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 ${darkMode ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#8A8A8A]'
+                  }`}
+              >
+                <Moon className="h-3.5 w-3.5" />
+                <span>Dark</span>
               </button>
             </div>
-            <p className="mt-1.5 text-xl font-bold tabular-nums text-[#171717]">
-              {hideBalance ? '••••••••' : '₹15,901.24'}
-            </p>
-            <p className="mt-1 text-xs font-medium text-[#31977F]">
-              ↗ 0.42% <span className="text-[#8A8A8A]">(Factual)</span>
-            </p>
           </div>
-
-          <div className="grid grid-cols-2 rounded-lg border border-[#EEEEEE] bg-[#F5F5F5] p-1 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setDarkMode(false)}
-              className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 ${
-                !darkMode ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#8A8A8A]'
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5" />
-              <span>Light</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setDarkMode(true)}
-              className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 ${
-                darkMode ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#8A8A8A]'
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5" />
-              <span>Dark</span>
-            </button>
-          </div>
-        </div>
         )}
       </aside>
 
