@@ -126,12 +126,6 @@ export function Layout() {
                 {!collapsed && <span>Calendar</span>}
               </span>
             </NavLink>
-            <NavLink to="/settings" className={navClass} onClick={() => setSidebarOpen(false)} title="Settings">
-              <span className="flex items-center gap-3">
-                <Settings className="h-4 w-4 shrink-0" />
-                {!collapsed && <span>Settings</span>}
-              </span>
-            </NavLink>
           </nav>
         </div>
 
