@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import { Check, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, Plus, Search, Trash2, Upload } from 'lucide-react';
 import {
   addToWatchlist,
   fetchInstruments,
   fetchWatchlist,
   removeFromWatchlist,
+  uploadCsvContent,
 } from '../services/api';
 import { Instrument, WatchlistItem } from '../types/api';
 
@@ -27,6 +28,8 @@ export function WatchlistPage() {
   const [busySymbol, setBusySymbol] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -106,6 +109,28 @@ export function WatchlistPage() {
     }
   };
 
+  const handleCsvSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setSuccess(null);
+    try {
+      const text = await file.text();
+      const summary = await uploadCsvContent(file.name, text);
+      await loadData();
+      setSuccess(
+        `Imported "${summary.fileName}" — Total: ${summary.totalRows} | Inserted: ${summary.insertedRows} | Skipped: ${summary.skippedRows} | Failed: ${summary.failedRows}`
+      );
+    } catch (err) {
+      const msg = axios.isAxiosError(err)
+        ? err.response?.data?.message || err.message
+        : 'Failed to import CSV';
+      setError(msg);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <div className="rounded-xl border border-[#EEEEEE] bg-white p-10 text-center text-xs text-[#8A8A8A]">
@@ -116,11 +141,39 @@ export function WatchlistPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#171717]">My Watchlist</h1>
-        <p className="text-xs text-[#8A8A8A]">
-          Manage the stocks you want to track in your daily morning brief.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#171717]">My Watchlist</h1>
+          <p className="text-xs text-[#8A8A8A]">
+            Manage the stocks you want to track in your daily morning brief.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => searchInputRef.current?.focus()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2583D5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1e6fb8]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Stock</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => csvInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#EEEEEE] bg-white px-3.5 py-2 text-xs font-semibold text-[#171717] hover:bg-[#F5F5F5]"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span>Import CSV</span>
+          </button>
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv"
+            onChange={handleCsvSelected}
+            className="hidden"
+          />
+        </div>
       </div>
 
       {error && (
@@ -194,6 +247,7 @@ export function WatchlistPage() {
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8A8A8A]" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

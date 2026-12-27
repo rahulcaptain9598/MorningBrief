@@ -1,81 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { BriefDashboardPage } from './pages/BriefDashboardPage';
 import { BriefInsightsPage } from './pages/BriefInsightsPage';
+import { MarketPage } from './pages/MarketPage';
 import { WatchlistPage } from './pages/WatchlistPage';
-import { fetchInstruments } from './services/api';
-import { Instrument } from './types/api';
-
-function MarketPage() {
-  const [instruments, setInstruments] = useState<Instrument[]>([]);
-  const [sector, setSector] = useState<string>('All');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchInstruments()
-      .then(setInstruments)
-      .finally(() => setLoading(false));
-  }, []);
-
-  const sectors = useMemo(
-    () => ['All', ...Array.from(new Set(instruments.map((i) => i.sector)))],
-    [instruments]
-  );
-
-  const filtered = useMemo(
-    () => (sector === 'All' ? instruments : instruments.filter((i) => i.sector === sector)),
-    [instruments, sector]
-  );
-
-  return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#171717]">Market Instruments</h1>
-        <p className="text-xs text-[#8A8A8A]">Browse all available stocks by sector</p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {sectors.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setSector(s)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sector === s
-              ? 'bg-[#171717] text-white'
-              : 'border border-[#EEEEEE] bg-white text-[#8A8A8A] hover:text-[#171717]'
-              }`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
-      <div className="rounded-xl border border-[#EEEEEE] bg-white p-5 shadow-2xs">
-        {loading ? (
-          <p className="py-8 text-center text-xs text-[#8A8A8A]">Loading market instruments...</p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((inst) => (
-              <div
-                key={inst.symbol}
-                className="flex items-center justify-between rounded-lg border border-[#EEEEEE] p-3.5"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-[#171717]">{inst.symbol}</p>
-                  <p className="truncate text-xs text-[#8A8A8A]">{inst.name}</p>
-                </div>
-                <span className="rounded-md bg-[#F5F5F5] px-2 py-1 text-[10px] font-medium text-[#8A8A8A]">
-                  {inst.sector}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function CalendarPage() {
   const events = [

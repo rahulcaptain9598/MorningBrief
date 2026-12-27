@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Calendar as CalendarIcon, Maximize2, X } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronsRight, Maximize2, X } from 'lucide-react';
 import { FlagBadge } from '../components/FlagBadge';
 import { fetchDailyBrief } from '../services/api';
 import { BriefStockItem } from '../types/api';
@@ -154,15 +154,32 @@ export function BriefDashboardPage() {
     return CALENDAR_EVENTS.filter((e) => e.category === calendarTab);
   }, [calendarTab]);
 
+  const alertCounts = useMemo(() => {
+    let critical = 0;
+    let caution = 0;
+    let info = 0;
+    for (const s of stocks) {
+      for (const f of s.flags) {
+        if (f.level === 'Critical') critical++;
+        else if (f.level === 'Caution') caution++;
+        else if (f.level === 'Info') info++;
+      }
+    }
+    return { total: stocks.length, critical, caution, info };
+  }, [stocks]);
+
   return (
     <div className="space-y-5">
       {/* Page Title & Date Picker */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#171717]">Dashboard</h1>
-          {briefDate && (
-            <p className="text-xs text-[#8A8A8A]">Data as of {briefDate}</p>
-          )}
+          <h1 className="text-2xl font-bold tracking-tight text-[#171717]">
+            Good Morning, Rahul 👋
+          </h1>
+          <p className="text-xs text-[#8A8A8A]">
+            Your daily market snapshot and key stock movements
+            {briefDate ? ` • Data as of ${briefDate}` : ''}
+          </p>
         </div>
         <div className="relative flex items-center">
           <CalendarIcon className="pointer-events-none absolute left-3 h-4 w-4 text-[#8A8A8A]" />
@@ -177,6 +194,215 @@ export function BriefDashboardPage() {
             className="rounded-lg border border-[#EEEEEE] bg-white py-1.5 pl-9 pr-3 text-xs font-medium text-[#171717] focus:border-[#2583D5] focus:outline-none"
           />
         </div>
+      </div>
+
+      {/* 4 KPI Summary Cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Link
+          to="/watchlist"
+          className="kpi-green flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 p-4 shadow-xs transition-transform hover:-translate-y-0.5"
+        >
+          <div>
+            <p className="text-xs font-medium text-emerald-700">Watchlist Stocks</p>
+            <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#171717]">
+              {alertCounts.total}
+            </p>
+          </div>
+          <ChevronsRight className="h-5 w-5 text-emerald-500/60" />
+        </Link>
+        <Link
+          to="/insights?filter=Critical"
+          className="kpi-red flex items-center justify-between rounded-xl border border-rose-300 bg-rose-50 p-4 shadow-xs transition-transform hover:-translate-y-0.5"
+        >
+          <div>
+            <p className="text-xs font-medium text-rose-700">Critical Alerts</p>
+            <p className="mt-1.5 text-2xl font-bold tabular-nums text-rose-600">
+              {alertCounts.critical}
+            </p>
+          </div>
+          <ChevronsRight className="h-5 w-5 text-rose-500/60" />
+        </Link>
+        <Link
+          to="/insights?filter=Caution"
+          className="kpi-amber flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-xs transition-transform hover:-translate-y-0.5"
+        >
+          <div>
+            <p className="text-xs font-medium text-amber-700">Caution Alerts</p>
+            <p className="mt-1.5 text-2xl font-bold tabular-nums text-amber-600">
+              {alertCounts.caution}
+            </p>
+          </div>
+          <ChevronsRight className="h-5 w-5 text-amber-500/60" />
+        </Link>
+        <Link
+          to="/insights?filter=Info"
+          className="kpi-blue flex items-center justify-between rounded-xl border border-sky-300 bg-sky-50 p-4 shadow-xs transition-transform hover:-translate-y-0.5"
+        >
+          <div>
+            <p className="text-xs font-medium text-sky-700">Info Alerts</p>
+            <p className="mt-1.5 text-2xl font-bold tabular-nums text-sky-600">
+              {alertCounts.info}
+            </p>
+          </div>
+          <ChevronsRight className="h-5 w-5 text-sky-500/60" />
+        </Link>
+      </div>
+
+      {/* Top Movers & Watchlist Overview */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section
+          className={`rounded-xl border border-[#EEEEEE] bg-white p-5 shadow-2xs ${
+            expandedChart ? 'lg:col-span-12' : 'lg:col-span-7'
+          }`}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-bold text-[#171717]">Watchlist Overview</h2>
+            <Link
+              to="/watchlist"
+              className="text-xs font-medium text-[#2583D5] hover:underline"
+            >
+              Edit watchlist
+            </Link>
+          </div>
+
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-1 flex-wrap items-center justify-between gap-1 rounded-lg bg-[#F5F5F5] p-1">
+              {TIME_FILTERS.map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setTimeFilter(tf)}
+                  className={`flex-1 rounded-md px-2.5 py-1 text-center text-[11px] font-medium ${
+                    timeFilter === tf
+                      ? 'bg-white font-semibold text-[#171717] shadow-2xs'
+                      : 'text-[#8A8A8A] hover:text-[#171717]'
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setExpandedChart((v) => !v)}
+              className="rounded-lg border border-[#EEEEEE] p-1.5 text-[#8A8A8A] hover:bg-[#F5F5F5] hover:text-[#171717]"
+              aria-label="Expand chart"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={performanceData}>
+                <defs>
+                  <linearGradient id="perfFillTop" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.38} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#EEEEEE" strokeDasharray="3 3" />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#8A8A8A' }} axisLine={false} tickLine={false} />
+                <YAxis
+                  domain={['auto', 'auto']}
+                  orientation="right"
+                  tick={{ fontSize: 11, fill: '#8A8A8A' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `₹${v}`}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '10px',
+                    border: '1px solid #EEEEEE',
+                    fontSize: '12px',
+                  }}
+                  formatter={(v) => [formatInr(Number(v)), 'Watchlist']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#10B981"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, strokeWidth: 2, fill: '#FFFFFF' }}
+                  activeDot={{ r: 6, strokeWidth: 2 }}
+                  fill="url(#perfFillTop)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#EEEEEE] bg-white p-5 shadow-2xs lg:col-span-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-bold text-[#171717]">Top Movers (Watchlist)</h2>
+            <Link
+              to="/insights"
+              className="text-xs font-medium text-[#2583D5] hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+
+          <div className="mb-3 grid grid-cols-3 rounded-lg bg-[#F5F5F5] p-1 text-xs font-medium">
+            {(['Trending', 'Gainers', 'Losers'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setMarketTab(tab)}
+                className={`rounded-md py-1.5 transition-colors ${
+                  marketTab === tab
+                    ? 'bg-white font-semibold text-[#171717] shadow-2xs'
+                    : 'text-[#8A8A8A] hover:text-[#171717]'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <div className="divide-y divide-[#EEEEEE]">
+            {marketStocks.slice(0, 4).map((stock) => {
+              const pos = (stock.dayChangePct ?? 0) >= 0;
+              const color = pos ? '#31977F' : '#D87570';
+              return (
+                <div
+                  key={stock.symbol}
+                  className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#171717]">{stock.symbol}</p>
+                    <p className="truncate max-w-[110px] text-[11px] text-[#8A8A8A]">
+                      {stock.name}
+                    </p>
+                  </div>
+                  <div className="h-7 w-14 shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={build20DaySeries(stock, briefDate).slice(-5)}>
+                        <Line
+                          type="monotone"
+                          dataKey="v"
+                          stroke={color}
+                          strokeWidth={1.5}
+                          dot={false}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <p className="font-semibold text-[#171717]">{formatInr(stock.close)}</p>
+                    {stock.dayChangePct !== null && (
+                      <p className="text-[11px] font-medium" style={{ color }}>
+                        {pos ? '+' : ''}
+                        {stock.dayChangePct.toFixed(2)}%
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       {error && (
@@ -237,7 +463,7 @@ export function BriefDashboardPage() {
               </Link>
             </div>
           ) : insightsView === 'cards' ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid max-h-[540px] gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
               {filteredStocks.map((stock) => {
                 const pos = (stock.dayChangePct ?? 0) >= 0;
                 const color = pos ? '#31977F' : '#D87570';
@@ -270,28 +496,50 @@ export function BriefDashboardPage() {
                           Not enough history
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#F5F5F5] p-2.5 text-[11px] tabular-nums">
-                          <div>
-                            <p className="text-[#8A8A8A]">Close</p>
-                            <p className="font-semibold text-[#171717]">{formatInr(stock.close)}</p>
+                        <div className="grid grid-cols-12 items-center gap-2">
+                          <div className="col-span-7 grid grid-cols-2 gap-2 rounded-lg bg-[#F5F5F5] p-2.5 text-[11px] tabular-nums">
+                            <div>
+                              <p className="text-[#8A8A8A]">Close</p>
+                              <p className="font-semibold text-[#171717]">{formatInr(stock.close)}</p>
+                            </div>
+                            <div>
+                              <p className="text-[#8A8A8A]">Vol Ratio</p>
+                              <p className="font-semibold text-[#171717]">
+                                {stock.volumeRatio !== null ? `${stock.volumeRatio.toFixed(2)}x` : '—'}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[#8A8A8A]">20D High</p>
+                              <p className="font-semibold text-[#171717]">
+                                {formatInr(stock.twentyDayHigh)}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[#8A8A8A]">20D Low</p>
+                              <p className="font-semibold text-[#171717]">
+                                {formatInr(stock.twentyDayLow)}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-[#8A8A8A]">Vol Ratio</p>
-                            <p className="font-semibold text-[#171717]">
-                              {stock.volumeRatio !== null ? `${stock.volumeRatio.toFixed(2)}x` : '—'}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[#8A8A8A]">20D High</p>
-                            <p className="font-semibold text-[#171717]">
-                              {formatInr(stock.twentyDayHigh)}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[#8A8A8A]">20D Low</p>
-                            <p className="font-semibold text-[#171717]">
-                              {formatInr(stock.twentyDayLow)}
-                            </p>
+                          <div className="col-span-5 h-20">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <AreaChart data={build20DaySeries(stock, briefDate).slice(-12)}>
+                                <defs>
+                                  <linearGradient id={`dash-grad-${stock.symbol}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor={color} stopOpacity={0.35} />
+                                    <stop offset="95%" stopColor={color} stopOpacity={0} />
+                                  </linearGradient>
+                                </defs>
+                                <YAxis domain={['dataMin', 'dataMax']} hide />
+                                <Area
+                                  type="monotone"
+                                  dataKey="v"
+                                  stroke={color}
+                                  strokeWidth={2}
+                                  fill={`url(#dash-grad-${stock.symbol})`}
+                                />
+                              </AreaChart>
+                            </ResponsiveContainer>
                           </div>
                         </div>
                       )}

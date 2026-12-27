@@ -11,6 +11,7 @@ export function createApiRouter(service: BriefService): Router {
   router.post('/watchlist', controller.addToWatchlist);
   router.delete('/watchlist/:symbol', controller.removeFromWatchlist);
   router.get('/brief', controller.getBrief);
+  router.post('/import', controller.importCsv);
 
   return router;
 }

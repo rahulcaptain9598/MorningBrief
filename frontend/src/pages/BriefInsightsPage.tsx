@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Calendar as CalendarIcon, RefreshCw, X } from 'lucide-react';
@@ -48,7 +48,11 @@ export function BriefInsightsPage() {
   const [stocks, setStocks] = useState<BriefStockItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'All' | FlagLevel>('All');
+  const [searchParams] = useSearchParams();
+  const initialFilter = (searchParams.get('filter') as 'All' | FlagLevel) || 'All';
+  const [filter, setFilter] = useState<'All' | FlagLevel>(
+    ['All', 'Critical', 'Caution', 'Info'].includes(initialFilter) ? initialFilter : 'All'
+  );
   const [detailStock, setDetailStock] = useState<BriefStockItem | null>(null);
 
   const loadBrief = async (dateToFetch?: string) => {

@@ -45,3 +45,20 @@
 .dark-theme input[type="date"] {
   color-scheme: dark;
 }
+
+.dark-theme .kpi-green {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.dark-theme .kpi-red {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+.dark-theme .kpi-amber {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+.dark-theme .kpi-blue {
+  background-color: rgba(14, 165, 233, 0.12) !important;
+  border-color: rgba(14, 165, 233, 0.35) !important;
+}

@@ -211,16 +211,11 @@ export function parseAndValidateCsvContent(
   return { validRows, summary };
 }
 
-export async function importCsvFile(
-  csvPath: string,
+export async function importCsvContent(
+  content: string,
+  fileName: string,
   databaseUrl: string
 ): Promise<CsvImportSummary> {
-  if (!fs.existsSync(csvPath)) {
-    throw new Error(`CSV file not found: ${csvPath}`);
-  }
-
-  const content = fs.readFileSync(csvPath, 'utf-8');
-  const fileName = path.basename(csvPath);
   const { validRows, summary } = parseAndValidateCsvContent(content, fileName);
 
   const pool = new Pool({ connectionString: databaseUrl });
@@ -297,6 +292,17 @@ export async function importCsvFile(
   }
 
   return summary;
+}
+
+export async function importCsvFile(
+  csvPath: string,
+  databaseUrl: string
+): Promise<CsvImportSummary> {
+  if (!fs.existsSync(csvPath)) {
+    throw new Error(`CSV file not found: ${csvPath}`);
+  }
+  const content = fs.readFileSync(csvPath, 'utf-8');
+  return importCsvContent(content, path.basename(csvPath), databaseUrl);
 }
 
 if (require.main === module) {

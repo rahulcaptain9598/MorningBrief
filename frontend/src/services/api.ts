@@ -37,3 +37,22 @@ export async function fetchDailyBrief(date?: string): Promise<DailyBriefResponse
   const { data } = await apiClient.get<DailyBriefResponse>('/brief', { params });
   return data;
 }
+
+export interface CsvImportSummary {
+  fileName: string;
+  totalRows: number;
+  insertedRows: number;
+  skippedRows: number;
+  failedRows: number;
+}
+
+export async function uploadCsvContent(
+  fileName: string,
+  content: string
+): Promise<CsvImportSummary> {
+  const { data } = await apiClient.post<{ success: boolean; data: CsvImportSummary }>('/import', {
+    fileName,
+    content,
+  });
+  return data.data;
+}
